@@ -2,6 +2,7 @@ package com.transactionallearning.service;
 
 import com.transactionallearning.entity.Order;
 import com.transactionallearning.entity.Product;
+import com.transactionallearning.handler.AuditHandler;
 import com.transactionallearning.handler.InventoryHandler;
 import com.transactionallearning.handler.OrderHandler;
 import com.transactionallearning.repositories.OrderRepo;
@@ -14,11 +15,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class OrderService {
     private final OrderHandler orderHandler;
     private final InventoryHandler inventoryHandler;
+    private final AuditHandler auditHandler;
 
-    public OrderService(OrderHandler orderHandler, InventoryHandler inventoryHandler) {
+    public OrderService(OrderHandler orderHandler, InventoryHandler inventoryHandler
+    ,AuditHandler auditHandler) {
         this.orderHandler = orderHandler;
         this.inventoryHandler = inventoryHandler;
+        this.auditHandler = auditHandler;
     }
+
+    //REQUIRED : JOIN AND EXISTING TRANSACTION  OR CREATE NEW  ONE IF NOT EXISTED
+    //REQUIRES_NEW: ALWAYS CREATE A NEW TRANSACTION, SUSPENDING IF ANY EXISTING TRANSACTION
 
     @Transactional(propagation = Propagation.REQUIRED,isolation = Isolation.READ_COMMITTED)
     public Order placeOrder(Order order){
@@ -31,11 +38,25 @@ public class OrderService {
         //update total price in orderEntity
         order.setTotalPrice((int) (order.getQuantity()*product.getPrice()));
 
-        //save order
-       Order SaveOrder= orderHandler.saveOrder(order);
+        Order SaveOrder=null;
+        try{
+            //save order
+           orderHandler.saveOrder(order);
 
-        //update inventory by subtracting order quantity from inventory
-        updateInventoryStock(order, product);
+            //update inventory by subtracting order quantity from inventory
+            updateInventoryStock(order, product);
+
+            auditHandler.logAuditDetails(order,"Order Placement Sucess");
+
+        } catch (Exception ex){
+
+            auditHandler.logAuditDetails(order,"OrderPlacement Failed");
+
+        }
+
+
+
+
 
         return SaveOrder;
 

@@ -32,7 +32,7 @@ public class SeatBookedController {
     return "Optimistic Test Passed";
     }
 
-    @GetMapping("/pisimistic/{seatId}")
+    @GetMapping("/1 +=-0/{seatId}")
     public String BookeSeatPessimistic(@PathVariable Long seatId) throws InterruptedException {
         seatBookingWithPessimisticTest.pessimisticLockTest(seatId);
         return "Optimistic Test Passed";
