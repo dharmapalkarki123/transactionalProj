@@ -15,7 +15,7 @@ public class InventoryHandler {
 
      public Product updateProduct(Product product) {
 
-        if(product.getPrice()>5000){
+        if(product.getPrice()>6000){
             throw new RuntimeException("DB crashed ");
         }
 

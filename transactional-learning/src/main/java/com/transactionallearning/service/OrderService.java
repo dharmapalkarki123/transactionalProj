@@ -24,8 +24,15 @@ public class OrderService {
         this.auditHandler = auditHandler;
     }
 
-    //REQUIRED : JOIN AND EXISTING TRANSACTION  OR CREATE NEW  ONE IF NOT EXISTED
-    //REQUIRES_NEW: ALWAYS CREATE A NEW TRANSACTION, SUSPENDING IF ANY EXISTING TRANSACTION
+
+    // REQUIRED : join an existing transaction or create a new one if not exist
+    // REQUIRES_NEW : Always create a new transaction , suspending if any existing transaction
+    // MANDATORY : Require an existing transaction , if nothing found it will throw exception
+    // NEVER : Ensure the method will run without transaction , throw an exception if found any
+    // NOT_SUPPORTED : Execute method without transaction, suspending any active transaction
+    // SUPPORTS : Supports if there is any active transaction , if not execute without transaction
+    // NESTED : Execute within a nested transaction, allowing nested transaction
+    // to rollback independently if there is any exception without impacting outer transaction
 
     @Transactional(propagation = Propagation.REQUIRED,isolation = Isolation.READ_COMMITTED)
     public Order placeOrder(Order order){
@@ -48,10 +55,13 @@ public class OrderService {
 
             auditHandler.logAuditDetails(order,"Order Placement Sucess");
 
+
+
         } catch (Exception ex){
 
             auditHandler.logAuditDetails(order,"OrderPlacement Failed");
 
+            throw ex;
         }
 
 

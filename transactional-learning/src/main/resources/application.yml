@@ -1,3 +1,4 @@
+
 spring:
   application:
     name: POS System
@@ -16,7 +17,17 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.MySQLDialect
 
-
-
 server:
   port: 8081
+
+# Enable transaction debug logs
+logging:
+  level:
+    org:
+      springframework:
+        transaction: DEBUG
+        orm:
+          jpa:
+            JpaTransactionManager: DEBUG
+      hibernate:
+        transaction: DEBUG
